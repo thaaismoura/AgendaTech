@@ -1,35 +1,3 @@
--- Execute em um projeto Supabase novo. Cadastro e login via RPC; tabelas privadas.
-create extension if not exists pgcrypto with schema extensions;
-create schema if not exists pcpi;
-revoke all on schema pcpi from public, anon, authenticated;
-create table pcpi.users(id uuid primary key default gen_random_uuid(), cpf text unique not null, name text not null, email text, phone text, password text not null, role text not null default 'PROFESSOR' check(role in ('PROFESSOR','ADMIN')), temporary boolean not null default true, created_at timestamptz default now());
-create table pcpi.sessions(token text primary key, uid uuid references pcpi.users on delete cascade, expires timestamptz not null);
-create table pcpi.settings(id boolean primary key default true check(id), invite_hash text not null);
-create table pcpi.equipment(id bigint generated always as identity primary key, name text unique not null, active boolean default true);
-create table pcpi.slots(id bigint generated always as identity primary key, uid uuid references pcpi.users, equipment_id bigint not null references pcpi.equipment, day date not null check(day between '2027-01-01' and '2027-12-31'), lesson int not null check(lesson between 1 and 6), subject text, classroom text, status text not null check(status in ('CONFIRMADA','CANCELADA','CONCLUIDA','MANUTENCAO')), term text, accepted_at timestamptz, created_at timestamptz default now());
-create unique index exclusive_slot on pcpi.slots(equipment_id,day,lesson) where status <> 'CANCELADA';
-create table pcpi.audit(id bigint generated always as identity primary key, actor uuid, action text, detail jsonb, at timestamptz default now());
-create table pcpi.attempts(cpf text primary key, count int not null, since timestamptz not null);
-insert into pcpi.equipment(name) values ('Projetor 01'),('Projetor 02'),('Projetor 03'),('Projetor 04'),('Datashow 01'),('Datashow 02'),('Caixa de som 01'),('Extensao 01'),('Extensao 02'),('Sala de Tecnologia'),('Laboratório de Ciências');
-create function pcpi.valid_cpf(c text) returns boolean language plpgsql immutable as $$
-declare s int; d int; i int; j int; begin
-if c !~ '^[0-9]{11}$' or c = repeat(left(c,1),11) then return false; end if;
-for j in 9..10 loop s:=0; for i in 1..j loop s:=s+substring(c,i,1)::int*(j+2-i); end loop; d:=(s*10)%11; if d=10 then d:=0; end if; if d<>substring(c,j+1,1)::int then return false; end if; end loop; return true; end $$;
-create function public.pcpi_api(action text, payload jsonb default '{}', session_token text default '') returns jsonb language plpgsql security definer set search_path = pg_catalog, pcpi, extensions as $$
-declare u pcpi.users%rowtype; c text; p text; t text; a boolean; n int; sid bigint; eid bigint; dy date; ls int; st text; result jsonb; term_text constant text := 'Declaro estar ciente de que, ao retirar o equipamento na Sala de Planejamento ou utilizar o espaço reservado, assumo a responsabilidade por sua conservação e utilização adequada, comprometendo-me a devolver o equipamento ou entregar o espaço em boas condições após o uso.';
-begin
-c:=regexp_replace(coalesce(payload->>'cpf',''),'[^0-9]','','g');
-if action='register' then
- if not exists(select 1 from pcpi.settings where invite_hash=encode(digest(coalesce(payload->>'invite',''),'sha256'),'hex')) then return jsonb_build_object('error','Código de cadastro inválido.'); end if;
- if not pcpi.valid_cpf(c) or length(trim(coalesce(payload->>'name',''))) not between 3 and 120 then return jsonb_build_object('error','Nome ou CPF inválido.'); end if;
- p:=encode(gen_random_bytes(12),'hex');
- insert into pcpi.users(cpf,name,email,phone,password) values(c,trim(payload->>'name'),left(payload->>'email',200),left(payload->>'phone',40),crypt(p,gen_salt('bf',12)));
- return jsonb_build_object('temporary_password',p);
-elsif action='login' then
- if length(c)<>11 then return jsonb_build_object('error','Credenciais inválidas.'); end if;
- insert into pcpi.attempts values(c,1,now()) on conflict(cpf) do update set count=case when attempts.since<now()-interval '15 minutes' then 1 else attempts.count+1 end,since=case when attempts.since<now()-interval '15 minutes' then now() else attempts.since end returning count into n;
- if n>8 then return jsonb_build_object('error','Muitas tentativas. Aguarde 15 minutos.'); end if;
- select * into u from pcpi.users where cpf=c;
  if u.id is null or length(coalesce(payload->>'password',''))>72 or crypt(coalesce(payload->>'password',''),u.password)<>u.password then return jsonb_build_object('error','Credenciais inválidas.'); end if;
  delete from pcpi.attempts where cpf=c; delete from pcpi.sessions where expires<now();
  t:=encode(gen_random_bytes(32),'hex'); insert into pcpi.sessions values(encode(digest(t,'sha256'),'hex'),u.id,now()+interval '8 hours'); return jsonb_build_object('token',t);
