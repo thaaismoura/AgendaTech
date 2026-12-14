@@ -1,0 +1,5 @@
+
+window.AGENDATECH_CONFIG = {
+    url: "COLE_URL_SUPABASE",
+    key: "COLE_CHAVE_PUBLICA"
+};
