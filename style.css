@@ -1,236 +1,692 @@
+/* =========================================
+   AGENDATECH - IDENTIDADE VISUAL 2027
+   Thaís Cristina de Almeida Moura
+   Escola Estadual Cambaraí
+   ========================================= */
+
+:root {
+    --bg: #0b1120;
+    --surface: #151d35;
+    --surface-light: #1e2945;
+    --blue: #2563eb;
+    --purple: #7c3aed;
+    --accent: #a78bfa;
+    --text: #f1f5f9;
+    --muted: #b6c2dc;
+    --border: #344260;
+    --success: #34d399;
+    --danger: #fb7185;
+    --gradient: linear-gradient(135deg, #2563eb, #7c3aed);
+}
 
 * {
     box-sizing: border-box;
 }
 
-body {
-    margin: 0;
-    background: #f1f5fa;
-    color: #203044;
-    font: 15px system-ui, sans-serif;
+html {
+    scroll-behavior: smooth;
 }
 
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at top left, #172554 0%, transparent 45%),
+        radial-gradient(ellipse at top right, #31205c 0%, transparent 40%),
+        var(--bg);
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+}
+
+/* CABEÇALHO */
+
 .topbar {
-    background: #173b67;
-    color: white;
-    padding: 20px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 25px;
+    padding: 28px 5%;
+    background: linear-gradient(120deg, #111b38, #25204e, #172554);
+    border-bottom: 3px solid #6366f1;
+    box-shadow: 0 8px 30px rgba(0,0,0,.25);
+}
+
+.school-logo {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 14px;
+    width: 145px;
+    flex-shrink: 0;
+    box-shadow: 0 5px 25px rgba(0,0,0,.2);
+}
+
+.school-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.brand-info {
+    flex: 1;
+}
+
+.brand-mark {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    color: #ffffff;
+    background: linear-gradient(90deg, #60a5fa, #c4b5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .topbar h1 {
     font-size: 20px;
     margin: 0;
+    font-weight: 600;
 }
 
 .topbar p {
     margin: 4px 0;
 }
 
-.brand-mark {
-    border: 2px solid white;
-    border-radius: 12px;
-    padding: 12px;
-    font-weight: bold;
+.school-name {
+    color: #c4b5fd;
+    font-weight: 600;
 }
+
+.slogan {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 1px;
+}
+
+.year-badge {
+    padding: 10px 20px;
+    border-radius: 30px;
+    background: var(--gradient);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(124,58,237,.3);
+}
+
+/* ÁREA PRINCIPAL */
 
 .container {
-    max-width: 1080px;
-    margin: 24px auto;
-    padding: 0 16px;
+    width: min(1200px, 94%);
+    margin: 32px auto;
+    flex: 1;
+    min-width: 0;
 }
 
+#app {
+    display: grid;
+    gap: 24px;
+}
+
+#notice {
+    color: #c4b5fd;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+#notice:empty {
+    display: none;
+}
+
+#notice:not(:empty) {
+    padding: 14px 20px;
+    background: #25204e;
+    border: 1px solid #6366f1;
+    border-radius: 12px;
+}
+
+/* PAINÉIS */
+
 .panel {
-    background: white;
-    border: 1px solid #dce5ee;
-    border-radius: 16px;
-    padding: 22px;
-    margin: 16px 0;
+    background: linear-gradient(145deg, #19233d, #121a30);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.18);
+    min-width: 0;
+    overflow-x: auto;
 }
 
 .panel h2 {
-    font-size: 20px;
-    margin-top: 0;
+    margin: 0 0 24px;
+    font-size: 22px;
+    color: #ffffff;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
 }
 
-form {
-    display: grid;
-    gap: 12px;
-    margin: 12px 0;
+.panel h2::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 22px;
+    background: var(--gradient);
+    border-radius: 5px;
+    margin-right: 12px;
+    vertical-align: middle;
 }
 
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-}
-
-label {
-    display: grid;
-    gap: 5px;
-    font-weight: 600;
-}
-
-input, select {
-    width: 100%;
-    padding: 11px;
-    border: 1px solid #b9c9da;
-    border-radius: 8px;
-    font: inherit;
-}
-
-button {
-    margin: 3px;
-    background: #eaf1f8;
-    color: #173b67;
-    border: 0;
-    border-radius: 8px;
-    padding: 10px 14px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-button:hover {
-    filter: brightness(0.95);
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.primary {
-    background: #173b67;
-    color: white;
-}
-
-.term {
-    display: flex;
-    align-items: flex-start;
-    font-weight: 400;
-    gap: 8px;
-}
-
-.term input {
-    width: auto;
+h3 {
+    color: #c4b5fd;
+    text-transform: capitalize;
 }
 
 .section-heading {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+/* LOGIN E CADASTRO */
+
+.panel:has(#login),
+.panel:has(#register) {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.panel:has(#login) {
+    border-top: 4px solid #6366f1;
+}
+
+.panel:has(#register) {
+    border-top: 4px solid #8b5cf6;
+}
+
+#temporary {
+    color: var(--success);
+    overflow-wrap: anywhere;
+}
+
+/* FORMULÁRIOS */
+
+form {
+    display: grid;
+    gap: 16px;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #dce5f7;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #0e172b;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #94a3b8;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(99,102,241,.2);
+}
+
+input:disabled,
+select:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 18px;
+}
+
+/* BOTÕES */
+
+button {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e2e8f0;
+    background: #253351;
+    border: 1px solid #405173;
+    border-radius: 10px;
+    padding: 11px 17px;
+    cursor: pointer;
+    transition: background .2s, transform .2s, box-shadow .2s;
+}
+
+button:hover:not(:disabled) {
+    background: #394b72;
+    transform: translateY(-1px);
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #a78bfa;
+    outline-offset: 3px;
+}
+
+button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+button.primary,
+button[type="submit"] {
+    background: var(--gradient);
+    border: none;
+    color: white;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 0 5px 18px rgba(99,102,241,.25);
+}
+
+button.primary:hover,
+button[type="submit"]:hover {
+    background: linear-gradient(135deg, #1d4ed8, #6d28d9);
+    box-shadow: 0 6px 24px rgba(124,58,237,.35);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#exit {
+    background: rgba(244,63,94,.12);
+    border: 1px solid #be526a;
+    color: #fda4af;
+}
+
+/* INDICADORES ADMINISTRATIVOS */
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 18px;
+}
+
+.metrics > div {
+    background: linear-gradient(135deg, #1e3a8a, #4c1d95);
+    padding: 25px;
+    border-radius: 16px;
+    border: 1px solid #6366f1;
+    text-align: center;
+    font-size: 36px;
+    font-weight: 800;
+    box-shadow: 0 8px 25px rgba(0,0,0,.15);
+}
+
+.metrics small {
+    display: block;
+    font-size: 13px;
+    color: #e0e7ff;
+    font-weight: 500;
+    margin-top: 5px;
+}
+
+/* CALENDÁRIO */
+
+.months {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.months button {
+    text-transform: capitalize;
+    padding: 10px 5px;
+    background: #253351;
 }
 
 .calendar {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
+    gap: 8px;
+}
+
+.calendar strong {
     text-align: center;
+    padding: 8px 0;
+    color: #a5b4fc;
+    font-size: 13px;
 }
 
 .calendar button {
-    padding: 10px 2px;
+    min-height: 58px;
+    background: #1e2945;
+    border: 1px solid #344260;
+    border-radius: 12px;
+    padding: 8px 2px;
+    font-size: 16px;
 }
 
-.calendar .selected {
-    background: #173b67;
+.calendar button:hover {
+    background: #3730a3;
+    border-color: #818cf8;
+}
+
+.calendar button.selected,
+button.selected {
+    background: var(--gradient);
+    border-color: #a78bfa;
     color: white;
+    box-shadow: 0 4px 15px rgba(99,102,241,.35);
 }
 
-.months {
+#free {
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(52,211,153,.08);
+    border: 1px solid rgba(52,211,153,.25);
+    color: #a7f3d0;
+}
+
+/* TERMO DE RESPONSABILIDADE */
+
+.term {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(124,58,237,.1);
+    border: 1px solid #6651a3;
+    border-left: 4px solid #8b5cf6;
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.7;
 }
 
-.metrics {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
+input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    min-height: 19px;
+    flex-shrink: 0;
+    margin-top: 3px;
+    accent-color: #8b5cf6;
+    cursor: pointer;
 }
 
-.metrics div {
-    font-size: 28px;
-    font-weight: bold;
-}
-
-.metrics small {
-    display: block;
-    font-size: 12px;
-    color: #687789;
-}
-
-.table-wrap {
-    overflow: auto;
-}
+/* TABELAS E RELATÓRIOS */
 
 table {
-    border-collapse: collapse;
     width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
 }
 
-td, th {
+thead {
+    background: linear-gradient(90deg, #1e3a8a, #4c1d95);
+}
+
+th {
     text-align: left;
-    padding: 10px;
-    border-bottom: 1px solid #dce5ee;
+    padding: 14px;
+    color: white;
+    font-weight: 600;
 }
 
-#notice {
-    color: #173b67;
-    font-weight: bold;
-    overflow-wrap: anywhere;
+td {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--border);
+    color: #dce5f7;
 }
 
-#temporary {
-    overflow-wrap: anywhere;
+tbody tr:nth-child(even) {
+    background: rgba(255,255,255,.025);
 }
 
-footer {
-    text-align: center;
-    padding: 24px;
+tbody tr:hover {
+    background: rgba(99,102,241,.08);
+}
+
+td button {
     font-size: 12px;
-    color: #52657a;
+    padding: 7px 12px;
+    margin: 3px;
 }
 
-/* Responsividade para celulares */
+.table-wrap,
+.table-responsive {
+    overflow-x: auto;
+}
 
-@media (max-width: 650px) {
+.actions,
+.filters,
+.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.actions > *,
+.filters > *,
+.toolbar > * {
+    min-width: 0;
+}
+
+a {
+    color: #a5b4fc;
+}
+
+/* RODAPÉ E AUTORIA */
+
+.footer {
+    text-align: center;
+    padding: 30px 20px;
+    background: linear-gradient(120deg, #10182e, #21183d);
+    border-top: 1px solid #40366b;
+    margin-top: 30px;
+}
+
+.footer-brand {
+    font-size: 25px;
+    font-weight: 800;
+    color: #a5b4fc;
+}
+
+.footer p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 5px 0;
+}
+
+.copyright {
+    border-top: 1px solid #344260;
+    margin: 20px auto 0;
+    padding-top: 18px;
+    max-width: 650px;
+}
+
+.copyright strong {
+    display: block;
+    font-size: 17px;
+    color: #c4b5fd;
+    letter-spacing: .5px;
+}
+
+/* BARRA DE ROLAGEM */
+
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1120;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #46547a;
+    border-radius: 10px;
+}
+
+/* ADAPTAÇÃO PARA CELULARES */
+
+@media (max-width: 768px) {
+
+    .topbar {
+        flex-direction: column;
+        text-align: center;
+        padding: 24px 15px;
+        gap: 15px;
+    }
+
+    .school-logo {
+        width: 125px;
+    }
+
+    .brand-mark {
+        font-size: 34px;
+    }
+
+    .topbar h1 {
+        font-size: 18px;
+    }
+
+    .container {
+        width: 94%;
+        margin: 20px auto;
+    }
+
+    .panel {
+        padding: 18px;
+        border-radius: 15px;
+    }
+
+    .panel h2 {
+        font-size: 19px;
+    }
 
     .form-grid {
         grid-template-columns: 1fr;
     }
 
-    .panel {
-        padding: 14px;
+    .months {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .topbar {
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .topbar h1 {
-        font-size: 16px;
-    }
-
-    .section-heading {
-        flex-wrap: wrap;
-    }
-
-    input, select {
-        min-width: 0;
+    .calendar {
+        gap: 5px;
     }
 
     .calendar button {
-        min-height: 40px;
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    .metrics {
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 10px;
+    }
+
+    .metrics > div {
+        padding: 15px 8px;
+        font-size: 27px;
+    }
+
+    .metrics small {
+        font-size: 12px;
+    }
+
+    th,
+    td {
+        padding: 10px;
+    }
+
+    .copyright strong {
+        font-size: 15px;
     }
 }
 
-/* Configuração para impressão */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
+
+/* IMPRESSÃO DE RELATÓRIOS */
 
 @media print {
 
-    button, form, .months, #calendar, #notice {
+    body,
+    .panel,
+    .topbar,
+    .footer,
+    .metrics > div {
+        background: white !important;
+        color: black !important;
+        box-shadow: none !important;
+    }
+
+    h1, h2, h3, p, strong, small,
+    th, td, label, .brand-mark {
+        color: black !important;
+        -webkit-text-fill-color: black !important;
+    }
+
+    button,
+    .year-badge,
+    .filters,
+    .actions {
         display: none !important;
+    }
+
+    .container {
+        width: 100%;
+        margin: 0;
+    }
+
+    .panel {
+        border: 1px solid #cccccc;
+        overflow: visible;
+    }
+
+    table,
+    th,
+    td {
+        border: 1px solid #cccccc;
+        background: white !important;
     }
 }
