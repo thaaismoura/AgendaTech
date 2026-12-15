@@ -4,11 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#173b67">
 
-    <title>AgendaTech – Gestão de Recursos Tecnológicos</title>
+    <title>AgendaTech | Escola Estadual Cambaraí</title>
 
+    <meta name="author" content="Thaís Cristina de Almeida Moura">
+    <meta name="theme-color" content="#10162f">
+
+    <link rel="icon" type="image/png" href="logo-escola.png">
     <link rel="stylesheet" href="style.css">
+
     <script defer src="config.js"></script>
     <script defer src="app.js"></script>
 </head>
@@ -16,22 +20,68 @@
 <body>
 
     <header class="topbar">
-        <div class="brand-mark">AgendaTech</div>
 
-        <div>
-            <h1>Gestão de Recursos Tecnológicos</h1>
-            <p>Planeje. Reserve. Transforme. · 2027</p>
+        <div class="school-logo">
+            <img src="logo-escola.png"
+                 alt="Escola Estadual Cambaraí"
+                 width="100">
         </div>
+
+        <div class="brand-info">
+
+            <div class="brand-mark">
+                AgendaTech
+            </div>
+
+            <h1>Gestão de Recursos Tecnológicos</h1>
+
+            <p class="school-name">
+                Escola Estadual Cambaraí
+            </p>
+
+            <p class="slogan">
+                Planeje. Reserve. Transforme.
+            </p>
+
+        </div>
+
+        <div class="year-badge">
+            Ano letivo 2027
+        </div>
+
     </header>
 
     <main class="container">
-        <p id="notice" role="status" aria-live="polite"></p>
+
+        <p id="notice"
+           role="status"
+           aria-live="polite">
+        </p>
+
         <div id="app"></div>
+
     </main>
 
-    <footer>
-        <p>Desenvolvido por Thaís Cristina de Almeida Moura.</p>
-        <p>© 2026 — Todos os direitos reservados.</p>
+    <footer class="footer">
+
+        <div class="footer-brand">
+            AgendaTech
+        </div>
+
+        <p>Gestão inteligente de recursos tecnológicos</p>
+
+        <p>Escola Estadual Cambaraí | 2027</p>
+
+        <div class="copyright">
+
+            <p>© 2026 — Direitos autorais reservados a</p>
+
+            <strong>Thaís Cristina de Almeida Moura</strong>
+
+            <p>Todos os direitos reservados.</p>
+
+        </div>
+
     </footer>
 
 </body>
