@@ -754,3 +754,190 @@ TO anon, authenticated;
 COMMIT;
 
 -- FIM DO CODIGO AGENDATECH V3.0
+
+BEGIN;
+
+DO $update$
+DECLARE
+    codigo text;
+    original text;
+    novo text;
+
+BEGIN
+
+    codigo := pg_get_functiondef(
+        'public.pcpi_api(text,jsonb,text)'::regprocedure
+    );
+
+    -- NOVAS REGRAS DE CADASTRO
+
+    original := $old$
+        p := encode(gen_random_bytes(12), 'hex');
+
+        INSERT INTO pcpi.users (
+            cpf,
+            name,
+            email,
+            phone,
+            password
+        )
+        VALUES (
+            c,
+            trim(payload->>'name'),
+            left(payload->>'email', 200),
+            left(payload->>'phone', 40),
+            crypt(p, gen_salt('bf', 12))
+        );
+
+        RETURN jsonb_build_object(
+            'temporary_password',
+            p
+        );
+$old$;
+
+    novo := $new$
+
+        IF length(trim(coalesce(payload->>'email', ''))) > 200
+           OR trim(coalesce(payload->>'email', ''))
+              !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+        THEN
+            RETURN jsonb_build_object(
+                'error',
+                'Informe um e-mail válido. O e-mail é obrigatório.'
+            );
+        END IF;
+
+        p := coalesce(payload->>'password', '');
+
+        IF length(p) <> 8
+           OR p !~ '[A-Z]'
+           OR p !~ '[a-z]'
+           OR p !~ '[0-9]'
+           OR p !~ '[[:punct:]]'
+           OR p ~ '[[:space:]]'
+        THEN
+            RETURN jsonb_build_object(
+                'error',
+                'A senha deve ter exatamente 8 caracteres, incluindo maiúscula, minúscula, número e caractere especial, sem espaços.'
+            );
+        END IF;
+
+        INSERT INTO pcpi.users (
+            cpf,
+            name,
+            email,
+            phone,
+            password,
+            temporary,
+            role
+        )
+        VALUES (
+            c,
+            trim(payload->>'name'),
+            lower(trim(payload->>'email')),
+            left(payload->>'phone', 40),
+            crypt(p, gen_salt('bf', 12)),
+            false,
+            'PROFESSOR'
+        );
+
+        RETURN jsonb_build_object(
+            'success', true,
+            'message', 'Cadastro realizado com sucesso!'
+        );
+
+$new$;
+
+    IF position(original in codigo) = 0 THEN
+        RAISE EXCEPTION
+            'Trecho original de cadastro não encontrado. Atualização cancelada.';
+    END IF;
+
+    codigo := replace(codigo, original, novo);
+
+    -- NOVAS REGRAS PARA ALTERACAO DE SENHA
+
+    original := $old$
+        IF p IS NULL
+           OR length(p) < 10
+           OR octet_length(p) > 72
+           OR crypt(p, u.password) = u.password
+        THEN
+            RETURN jsonb_build_object(
+                'error',
+                'Use uma nova senha de pelo menos 10 caracteres e até 72 bytes.'
+            );
+        END IF;
+$old$;
+
+    novo := $new$
+        IF p IS NULL
+           OR length(p) <> 8
+           OR p !~ '[A-Z]'
+           OR p !~ '[a-z]'
+           OR p !~ '[0-9]'
+           OR p !~ '[[:punct:]]'
+           OR p ~ '[[:space:]]'
+           OR crypt(p, u.password) = u.password
+        THEN
+            RETURN jsonb_build_object(
+                'error',
+                'Escolha uma nova senha de 8 caracteres com maiúscula, minúscula, número e caractere especial, sem espaços.'
+            );
+        END IF;
+$new$;
+
+    IF position(original in codigo) = 0 THEN
+        RAISE EXCEPTION
+            'Trecho original de senha não encontrado. Atualização cancelada.';
+    END IF;
+
+    codigo := replace(codigo, original, novo);
+
+    -- E-MAIL OBRIGATORIO TAMBEM NO PERFIL
+
+    original := $old$
+        UPDATE pcpi.users
+        SET name = trim(payload->>'name'),
+            email = left(payload->>'email', 200),
+            phone = left(payload->>'phone', 40)
+        WHERE id = u.id;
+$old$;
+
+    novo := $new$
+
+        IF length(trim(coalesce(payload->>'email', ''))) > 200
+           OR trim(coalesce(payload->>'email', ''))
+              !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+        THEN
+            RETURN jsonb_build_object(
+                'error',
+                'Informe um e-mail válido.'
+            );
+        END IF;
+
+        UPDATE pcpi.users
+        SET name = trim(payload->>'name'),
+            email = lower(trim(payload->>'email')),
+            phone = left(payload->>'phone', 40)
+        WHERE id = u.id;
+
+$new$;
+
+    IF position(original in codigo) = 0 THEN
+        RAISE EXCEPTION
+            'Trecho original do perfil não encontrado. Atualização cancelada.';
+    END IF;
+
+    codigo := replace(codigo, original, novo);
+
+    -- APLICA A ATUALIZACAO
+
+    EXECUTE codigo;
+
+END;
+$update$;
+
+COMMIT;
+
+SELECT 'AgendaTech atualizado com sucesso!' AS resultado;
