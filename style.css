@@ -690,3 +690,20 @@ a {
         background: white !important;
     }
 }
+/* Identidade visual AgendaTech */
+
+.school-logo {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+.school-logo img {
+    display: block;
+    width: 145px;
+    max-width: 100%;
+    height: auto;
+    border: none;
+    border-radius: 16px;
+}
