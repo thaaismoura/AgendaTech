@@ -65,3 +65,160 @@ function drawRows(){const label=new Date(2027,month,1).toLocaleDateString('pt-BR
 async function run(fn){try{await fn();}catch(e){msg(e.message);}}
 function exportCSV(){const quote=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';const rows=[['Data','Aula','Recurso','Professor','Disciplina','Turma','Situação'],...filtered().map(r=>[r.day,r.lesson,r.equipment,r.teacher,r.subject,r.classroom,r.status])];const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`reservas-agendatech-2027-${String(month+1).padStart(2,'0')}.csv`;a.click();URL.revokeObjectURL(url);}
 if(!cfg||!cfg.url.startsWith('https://'))msg('Configure o arquivo config.js antes de usar.');else run(start);
+// AgendaTech - Cartoes de professores
+
+function teacherCards() {
+  if (!me || !admin()) return;
+
+  const section = Array.from(
+    app.querySelectorAll('.panel')
+  ).find(p =>
+    p.querySelector('h2')?.textContent.trim() ===
+    'Professores cadastrados'
+  );
+
+  if (!section) return;
+
+  section.innerHTML = `
+    <h2>Professores cadastrados</h2>
+
+    <div class="teacher-summary">
+      <span>Total: ${teachers.length}</span>
+      <span>Ativos: ${
+        teachers.filter(t => t.active === true).length
+      }</span>
+      <span>Inativos: ${
+        teachers.filter(t => t.active === false).length
+      }</span>
+    </div>
+
+    <div class="teacher-grid">
+      ${teachers.length === 0
+        ? '<p class="teacher-empty">Nenhum professor cadastrado.</p>'
+        : teachers.map(t => {
+
+          const initials = String(t.name || 'Professor')
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(n => n.charAt(0))
+            .join('')
+            .toUpperCase();
+
+          const status = t.active === true
+            ? 'Ativo'
+            : t.active === false
+              ? 'Inativo'
+              : 'Não informado';
+
+          const statusClass = t.active === true
+            ? 'active'
+            : t.active === false
+              ? 'inactive'
+              : 'unknown';
+
+          const date = String(t.created_at || '')
+            .slice(0, 10)
+            .split('-')
+            .reverse()
+            .join('/');
+
+          return `
+            <article class="teacher-card">
+
+              <div class="teacher-card-header">
+                <div class="teacher-avatar">
+                  ${esc(initials)}
+                </div>
+
+                <div class="teacher-identity">
+                  <h3>${esc(t.name)}</h3>
+                  <small>Docente cadastrado</small>
+                </div>
+
+                <span class="teacher-status ${statusClass}">
+                  ${status}
+                </span>
+              </div>
+
+              <div class="teacher-details">
+                <p>
+                  <span>✉</span>
+                  ${esc(t.email || 'Não informado')}
+                </p>
+
+                <p>
+                  <span>☎</span>
+                  ${esc(t.phone || 'Não informado')}
+                </p>
+
+                <p>
+                  <span>▣</span>
+                  Cadastro: ${esc(date || 'Não informado')}
+                </p>
+              </div>
+
+              <div class="teacher-actions">
+
+                <button type="button"
+                  class="teacher-reset"
+                  data-reset="${esc(t.id)}">
+                  🔑 Redefinir senha
+                </button>
+
+                ${typeof t.active === 'boolean' ? `
+                  <button type="button"
+                    class="${t.active
+                      ? 'teacher-disable'
+                      : 'teacher-enable'}"
+                    data-teacher-status="${esc(t.id)}"
+                    data-active="${!t.active}">
+                    ${t.active
+                      ? '⊘ Desativar'
+                      : '✓ Reativar'}
+                  </button>
+                ` : ''}
+
+                <button type="button"
+                  class="teacher-delete"
+                  data-teacher-delete="${esc(t.id)}">
+                  🗑 Excluir
+                </button>
+
+              </div>
+            </article>
+          `;
+        }).join('')
+      }
+    </div>
+  `;
+
+  section.querySelectorAll('[data-reset]')
+    .forEach(b => {
+      b.onclick = () => run(async () => {
+        if (confirm('Redefinir senha deste professor?')) {
+          const r = await api('reset', {
+            uid: b.dataset.reset
+          });
+
+          prompt(
+            'Entregue esta senha provisória ao professor:',
+            r.temporary_password
+          );
+        }
+      });
+    });
+
+  wireTeacherActions();
+}
+
+const originalRenderAgendaTech = render;
+
+render = function () {
+  originalRenderAgendaTech();
+  teacherCards();
+};
+
+if (me && admin()) {
+  teacherCards();
+}
